@@ -39,9 +39,10 @@ const tip = (r: Role) => ({
   'data-tip-title': r.team ? `${r.title}／${r.team}` : r.title,
   'data-tip-sub': `${r.company}　${period(r)}（${durationLabel(r.start, r.end)}）`,
 })
+// The chart runs right to left like a log: newest on the left, so offsets are measured from the right edge.
 const bar = (r: Role) => {
   const { s, e } = span(r)
-  return `left:${pct(s)}%;width:${pct(e) - pct(s)}%`
+  return `right:${pct(s)}%;width:${pct(e) - pct(s)}%`
 }
 ---
 
@@ -74,14 +75,14 @@ const bar = (r: Role) => {
           <div class="relative h-6 overflow-hidden text-[0.75rem] text-chalk/70 tnum" aria-hidden="true">
             {
               years.map((y) => (
-                <span class="absolute top-0 -translate-x-1/2 font-semibold" style={`left:${pct(y * 12)}%`} data-at={y * 12}>
+                <span class="absolute top-0 translate-x-1/2 font-semibold" style={`right:${pct(y * 12)}%`} data-at={y * 12}>
                   {y}
                 </span>
               ))
             }
             {
               months.map((m) => (
-                <span class="month-tick absolute top-0 -translate-x-1/2" style={`left:${pct(m.at)}%`} data-at={m.at}>
+                <span class="month-tick absolute top-0 translate-x-1/2" style={`right:${pct(m.at)}%`} data-at={m.at}>
                   {m.label}
                 </span>
               ))
@@ -90,13 +91,13 @@ const bar = (r: Role) => {
 
           <p class="sticky left-0 z-10 self-stretch bg-ink-2 content-center text-[0.85rem] font-semibold text-yolk" data-lane-label>本業</p>
           <div class="relative h-11 overflow-hidden" data-track>
-            {years.map((y) => <span class="absolute inset-y-0 w-px bg-chalk/10" style={`left:${pct(y * 12)}%`} data-at={y * 12} aria-hidden="true" />)}
-            {months.map((m) => <span class="month-tick absolute inset-y-0 w-px bg-chalk/5" style={`left:${pct(m.at)}%`} data-at={m.at} aria-hidden="true" />)}
+            {years.map((y) => <span class="absolute inset-y-0 w-px bg-chalk/10" style={`right:${pct(y * 12)}%`} data-at={y * 12} aria-hidden="true" />)}
+            {months.map((m) => <span class="month-tick absolute inset-y-0 w-px bg-chalk/5" style={`right:${pct(m.at)}%`} data-at={m.at} aria-hidden="true" />)}
             {
               mains.map((r) => (
                 <a
                   href={`#role-${r.id}`}
-                  class="group absolute inset-y-1 flex origin-left items-center overflow-hidden rounded-lg bg-yolk px-2 text-[0.78rem] font-semibold whitespace-nowrap text-ink transition-[filter] hover:brightness-110"
+                  class="group absolute inset-y-1 flex origin-right items-center overflow-hidden rounded-lg bg-yolk px-2 text-[0.78rem] font-semibold whitespace-nowrap text-ink transition-[filter] hover:brightness-110"
                   style={bar(r)}
                   data-bar
                   data-s={span(r).s}
@@ -106,7 +107,7 @@ const bar = (r: Role) => {
                   {...tip(r)}
                 >
                   <span class="truncate" data-label>{r.short}</span>
-                  {r.end === null && <span class="ongoing absolute inset-y-0 right-0 w-6" aria-hidden="true" />}
+                  {r.end === null && <span class="ongoing absolute inset-y-0 left-0 w-6" aria-hidden="true" />}
                 </a>
               ))
             }
@@ -117,12 +118,12 @@ const bar = (r: Role) => {
             {
               sideRows.map((row) => (
                 <div class="relative h-9 overflow-hidden" data-track>
-                  {years.map((y) => <span class="absolute inset-y-0 w-px bg-chalk/10" style={`left:${pct(y * 12)}%`} data-at={y * 12} aria-hidden="true" />)}
-                  {months.map((m) => <span class="month-tick absolute inset-y-0 w-px bg-chalk/5" style={`left:${pct(m.at)}%`} data-at={m.at} aria-hidden="true" />)}
+                  {years.map((y) => <span class="absolute inset-y-0 w-px bg-chalk/10" style={`right:${pct(y * 12)}%`} data-at={y * 12} aria-hidden="true" />)}
+                  {months.map((m) => <span class="month-tick absolute inset-y-0 w-px bg-chalk/5" style={`right:${pct(m.at)}%`} data-at={m.at} aria-hidden="true" />)}
                   {row.map((r) => (
                     <a
                       href={`#role-${r.id}`}
-                      class="absolute inset-y-1 flex origin-left items-center overflow-hidden rounded-md bg-hoodie px-2 text-[0.74rem] font-semibold whitespace-nowrap text-ink transition-[filter] hover:brightness-110"
+                      class="absolute inset-y-1 flex origin-right items-center overflow-hidden rounded-md bg-hoodie px-2 text-[0.74rem] font-semibold whitespace-nowrap text-ink transition-[filter] hover:brightness-110"
                       style={bar(r)}
                       data-bar
                       data-s={span(r).s}
@@ -256,7 +257,7 @@ const bar = (r: Role) => {
 <style>
   .ongoing {
     background: repeating-linear-gradient(
-      -45deg,
+      45deg,
       transparent 0 5px,
       color-mix(in oklab, var(--color-ink) 22%, transparent) 5px 10px
     );
@@ -265,7 +266,7 @@ const bar = (r: Role) => {
   }
   @keyframes march {
     to {
-      background-position: 28px 0;
+      background-position: -28px 0;
     }
   }
   .role {

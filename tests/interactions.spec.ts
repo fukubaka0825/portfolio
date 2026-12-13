@@ -36,8 +36,14 @@ test('zooming the trace keeps the bars inside their tracks', async ({ page }) =>
 test('the phone trace opens on the most recent years', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'only phones scroll the trace')
   await page.goto('/')
-  const left = await page.locator('[data-trace-scroller]').evaluate((el) => el.scrollLeft)
-  expect(left).toBeGreaterThan(0)
+  // Newest is on the left, so the chart opens unscrolled and the ongoing role sits at the visible start.
+  const scroller = page.locator('[data-trace-scroller]')
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(0)
+  const [s, b] = await Promise.all([
+    scroller.boundingBox(),
+    page.locator('[data-bar].is-ongoing, [data-bar]:has(.ongoing)').boundingBox(),
+  ])
+  expect(s && b && b.x < s.x + s.width).toBe(true)
 })
 
 test('writing can reveal every collected item', async ({ page }) => {

@@ -23,7 +23,7 @@ export const initCareer = () => {
     for (const t of ticks) {
       const at = Number(t.dataset.at)
       const f = (at - view.s) / w
-      t.style.left = `${f * 100}%`
+      t.style.right = `${f * 100}%`
       if (!t.textContent) continue
       // Text ticks centred on the very edge would be sliced in half by the clipped track.
       const edge = f < 0.02 || f > 0.97
@@ -43,14 +43,14 @@ export const initCareer = () => {
     for (const b of bars) {
       const s = Number(b.dataset.s)
       const e = Number(b.dataset.e)
-      b.style.left = `${((s - view.s) / w) * 100}%`
+      b.style.right = `${((s - view.s) / w) * 100}%`
       b.style.width = `${((e - s) / w) * 100}%`
 
       const label = b.querySelector<HTMLElement>('[data-label]')
       if (!label || !trackWidth) continue
       // A span that starts off-screen (zoomed, or scrolled sideways on a phone) slides its label into view.
-      const leftPx = ((s - view.s) / w) * trackWidth
-      const rightPx = ((e - view.s) / w) * trackWidth
+      const leftPx = trackWidth - ((e - view.s) / w) * trackWidth
+      const rightPx = trackWidth - ((s - view.s) / w) * trackWidth
       const offset = Math.max(0, Math.min(visStart - leftPx, rightPx - leftPx))
       label.style.marginLeft = offset > 0 ? `${offset}px` : ''
       const visible = Math.min(rightPx, visEnd) - Math.max(leftPx, visStart)
@@ -61,8 +61,6 @@ export const initCareer = () => {
   }
 
   new ResizeObserver(layout).observe(trace)
-  // On phones the chart scrolls sideways; open it on the recent end, where the side roles and the current job are.
-  if (scroller && scroller.scrollWidth > scroller.clientWidth) scroller.scrollLeft = scroller.scrollWidth
   layout()
   let queued = false
   scroller?.addEventListener(
@@ -86,9 +84,9 @@ export const initCareer = () => {
       const zoomed = btn.dataset.zoom !== 'all'
       trace.toggleAttribute('data-zoomed', zoomed)
       const target = zoomed ? { s: Number(btn.dataset.zoomStart), e: Number(btn.dataset.zoomEnd) } : full
-      // The zoomed range fills the whole track, so on phones start from its beginning; the full view opens on "now".
+      // Newest is on the left, so both views start at the scroller's beginning, where the current job is.
       scroller?.scrollTo({
-        left: zoomed ? 0 : scroller.scrollWidth,
+        left: 0,
         behavior: reducedMotion() ? 'auto' : 'smooth',
       })
       gsap.to(view, {
@@ -160,7 +158,7 @@ export const initCareer = () => {
     scaleX: 0,
     duration: 1.2,
     ease: 'expo.out',
-    stagger: { each: 0.06, from: 'end' },
+    stagger: { each: 0.06, from: 'start' },
     scrollTrigger: { trigger: trace, start: 'top 80%', once: true },
   })
 
